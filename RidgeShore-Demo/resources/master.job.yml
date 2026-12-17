@@ -4,6 +4,10 @@ resources:
       name: ridgeshore_master
       description: "Orchestrator job. Its only task runs ridge_shore_foundation_refresh (replay, pipeline, quarantine branch, pricing check, late-stage check) as a child job, so the whole flow shows up as one run. Parameter fail_after_pipeline is passed through to the child."
       max_concurrent_runs: 1
+      # A trigger that lands while the previous run is still going is skipped, not queued. The flow takes 7 to 15 minutes
+      # (median 11), so a queue would only pile up stale runs.
+      queue:
+        enabled: false
       performance_target: STANDARD
       parameters:
         - name: fail_after_pipeline
@@ -11,7 +15,7 @@ resources:
       tags:
         project: ridge_shore_demo
       schedule:
-        quartz_cron_expression: "0 0/10 * * * ?"
+        quartz_cron_expression: "0 0/30 * * * ?"
         timezone_id: UTC
         pause_status: UNPAUSED
       tasks:

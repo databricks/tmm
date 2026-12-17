@@ -44,13 +44,13 @@ resources:
 
     test1:
       name: ridge_shore_test1
-      description: "Does nothing, every 15 minutes, then runs ridge_shore_test2. First job of the chain test1 -> test2 -> test3, for monitoring examples."
+      description: "Does nothing, once a week (Mondays 09:00 UTC), then runs ridge_shore_test2. First job of the chain test1 -> test2 -> test3, for monitoring examples."
       max_concurrent_runs: 1
       performance_target: STANDARD
       tags:
         project: ridge_shore_demo
       schedule:
-        quartz_cron_expression: "0 0/15 * * * ?"
+        quartz_cron_expression: "0 0 9 ? * MON"
         timezone_id: UTC
         pause_status: UNPAUSED
       environments:
