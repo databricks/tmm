@@ -1,0 +1,18 @@
+resources:
+  apps:
+    ridge_shore_hub:
+      name: ridge-shore-hub
+      description: "Ridge & Shore Stays: live Zerobus room-sensor events, the foundation job and a revenue overview."
+      source_code_path: ../app
+      lifecycle:
+        started: true
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${resources.sql_warehouses.demo.id}
+            permission: CAN_USE
+        # "Run the foundation job" in the UI: one run per click, the schedule stays paused.
+        - name: job
+          job:
+            id: ${resources.jobs.foundation_refresh.id}
+            permission: CAN_MANAGE_RUN

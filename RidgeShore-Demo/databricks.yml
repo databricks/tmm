@@ -1,0 +1,59 @@
+# Ridge & Shore Stays (fictional) demo: samples.wanderbricks -> ridge_shore_demo, a 7-task job with a
+# Lakeflow pipeline, a Zerobus producer and a React app. One bundle, one target.
+#   databricks bundle deploy  -p <profile>
+#   databricks bundle run setup -p <profile>          # clone data, create the Zerobus table and identity
+#   databricks bundle run foundation_refresh -p <profile>
+#   databricks bundle run zerobus_producer -p <profile>
+#   databricks bundle run ridge_shore_hub -p <profile> # start the app
+bundle:
+  name: ridgeshore_demo
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog that holds everything (the clone of samples.wanderbricks and the pipeline outputs)
+    default: ridge_shore_demo
+  catalog_storage_root:
+    description: S3 URL for the new catalog's managed storage (FEVM workspaces have no metastore root storage). Set with scripts/storage_root.sh.
+  source_schema:
+    description: Schema with the cloned wanderbricks tables
+    default: hospitality
+  schema:
+    description: Schema for pipeline outputs and the Zerobus table
+    default: hospitality_core
+  landing_schema:
+    description: Schema of the landing volume
+    default: hospitality_landing
+  meta_schema:
+    description: Schema for the replay cursor and DQ incidents
+    default: hospitality_meta
+  feeds_schema:
+    description: Schema for the synthetic upstream feed table (upstream_data, written by upstream_job). Own schema because anomaly detection is enabled per schema.
+    default: hospitality_feeds
+  replay_batch_size:
+    description: Change events replayed per run
+    default: "450"
+  defect_rate:
+    description: Share of replayed events with a labelled synthetic defect (feeds the quarantine)
+    default: "0.01"
+  zerobus_region:
+    description: Cloud region of the workspace (builds the Zerobus endpoint)
+    default: us-west-2
+  producer_rate:
+    description: Zerobus events per second (0.0166667 = 1 event per minute, which is plenty for the demo and keeps the data small)
+    default: "0.0166667"
+  producer_pause_status:
+    description: PAUSED or UNPAUSED for the continuous Zerobus producer. scripts/deploy.sh switches it to UNPAUSED after the setup job.
+    default: PAUSED
+  quarantine_threshold:
+    description: Quarantined rows per batch above which the job logs a DQ incident
+    default: "6"
+
+targets:
+  demo:
+    default: true
+    mode: production
+    workspace:
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}

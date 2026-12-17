@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    master:
+      name: ridgeshore_master
+      description: "Orchestrator job. Its only task runs ridge_shore_foundation_refresh (replay, pipeline, quarantine branch, pricing check, late-stage check) as a child job, so the whole flow shows up as one run. Parameter fail_after_pipeline is passed through to the child."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      parameters:
+        - name: fail_after_pipeline
+          default: "false"
+      tags:
+        project: ridge_shore_demo
+      schedule:
+        quartz_cron_expression: "0 0/10 * * * ?"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: run_foundation_refresh
+          run_job_task:
+            job_id: ${resources.jobs.foundation_refresh.id}
+            job_parameters:
+              fail_after_pipeline: "{{job.parameters.fail_after_pipeline}}"

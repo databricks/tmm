@@ -1,0 +1,127 @@
+@import "@databricks/appkit-ui/styles.css";
+
+:root {
+  /* --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.603 0.135 166.892);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.795 0.157 78.748);
+  --warning-foreground: oklch(0.199 0.027 238.732);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.21 0.006 285.885);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067); */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* --background: oklch(0.141 0.005 285.823);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.21 0.006 285.885);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.21 0.006 285.885);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.92 0.004 286.32);
+    --primary-foreground: oklch(0.21 0.006 285.885);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.274 0.006 286.033);
+    --muted-foreground: oklch(0.705 0.015 286.067);
+    --accent: oklch(0.274 0.006 286.033);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: oklch(0.985 0 0);
+    --success: oklch(0.67 0.12 167);
+    --success-foreground: oklch(1 0 0);
+    --warning: oklch(0.83 0.165 85);
+    --warning-foreground: oklch(0.199 0.027 238.732);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.552 0.016 285.938);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.21 0.006 285.885);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.274 0.006 286.033);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.552 0.016 285.938); */
+  }
+}
+
+@font-face { font-family: "Schibsted Grotesk Variable"; font-style: normal; font-display: swap; font-weight: 400 900;
+  src: url("/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Schibsted Grotesk Variable"; font-style: normal; font-display: swap; font-weight: 400 900;
+  src: url("/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---- Ridge & Shore design tokens (from 10-app-mockups-reference-v1) ---- */
+@theme {
+  --font-rs: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0f2e36;
+  --color-ink-2: #1d4450;
+  --color-fog: #edf2f1;
+  --color-mist: #dbe5e3;
+  --color-paper: #ffffff;
+  --color-tide: #1f7a72;
+  --color-tide-soft: #d3e9e6;
+  --color-glow: #c94f6d;
+  --color-glow-soft: #f6dde3;
+  --color-lichen: #a9b84e;
+  --color-lichen-soft: #eef1d6;
+  --color-slate: #5e6e74;
+  --color-line: #cfdbd9;
+}
+.rs-root { font-family: var(--font-rs); background: var(--color-fog); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+.rs-root :focus-visible { outline: 2px solid var(--color-tide); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .rs-root * { animation: none !important; transition: none !important; } }
+@keyframes ridge-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+.ridge-draw { stroke-dasharray: var(--len); animation: ridge-draw 1.4s cubic-bezier(.3,.7,.2,1) both; }
+/* Room sensors panel (Zerobus Ingest) */
+@keyframes rs-pulse { 50% { opacity: .25; } }
+.rs-live-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--color-tide); animation: rs-pulse 1.6s ease-in-out infinite; }
+@keyframes rs-ready-blink {
+  0%, 100% { background: var(--color-tide-soft); color: var(--color-tide); box-shadow: 0 0 0 0 rgb(31 122 114 / 0); }
+  50% { background: var(--color-tide); color: var(--color-paper); box-shadow: 0 0 0 4px rgb(31 122 114 / .18); }
+}
+.rs-ready { animation: rs-ready-blink 1.4s ease-in-out infinite; }
+.rs-ready > span { transition: none; }
+@keyframes rs-row-in { from { background: var(--color-tide-soft); } to { background: transparent; } }
+.rs-row-new { animation: rs-row-in 1.6s ease-out; }
+
+/* Destination map: mute the OSM basemap (grayscale, lighter) so the demand colours carry the message. */
+.leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.08); opacity: 0.55; }
+.leaflet-container { font-family: inherit; }

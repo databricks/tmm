@@ -1,0 +1,7 @@
+.databricks/
+node_modules/
+dist/
+client/dist/
+.env
+.DS_Store
+__pycache__/

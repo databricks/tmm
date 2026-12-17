@@ -1,0 +1,19 @@
+resources:
+  pipelines:
+    foundation:
+      name: ridge_shore_foundation
+      catalog: ${resources.catalogs.demo_catalog.name}
+      schema: ${resources.schemas.hospitality_core.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipelines/foundation
+      libraries:
+        - glob:
+            include: ../src/pipelines/foundation/transformations/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.landing_schema}/${resources.volumes.landing.name}/booking_updates_v2
+        source_catalog: ${var.catalog}
+        source_schema: ${var.source_schema}
+      tags:
+        project: ridge_shore_demo

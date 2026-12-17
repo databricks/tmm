@@ -1,0 +1,46 @@
+resources:
+  jobs:
+    zerobus_producer:
+      name: ridge_shore_zerobus_producer
+      description: "Streams simulated smart-lock and room-sensor events (default 1 per minute) into the Zerobus table that the app's live panel reads and that data quality monitoring learns from. Continuous job: it runs until stopped and the platform restarts it after a failure or a platform timeout."
+      max_concurrent_runs: 1
+      tags:
+        project: ridge_shore_demo
+      # PAUSED at the first deploy, because the table and the Zerobus identity do not exist before the setup job has run.
+      # scripts/deploy.sh deploys again with UNPAUSED after setup (BUNDLE_VAR_producer_pause_status=UNPAUSED).
+      continuous:
+        pause_status: ${var.producer_pause_status}
+      parameters:
+        - name: minutes
+          default: "0"      # 0 = run until stopped
+        - name: rate
+          default: ${var.producer_rate}
+        - name: region
+          default: ${var.zerobus_region}
+      environments:
+        - environment_key: zerobus
+          spec:
+            environment_version: "3"
+            dependencies:
+              - databricks-zerobus-ingest-sdk
+              - databricks-sdk
+      tasks:
+        - task_key: produce
+          environment_key: zerobus
+          spark_python_task:
+            python_file: ../src/zerobus/room_sensor_producer.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --source-schema
+              - ${var.source_schema}
+              - --secret-scope
+              - ${resources.secret_scopes.zerobus.name}
+              - --region
+              - "{{job.parameters.region}}"
+              - --minutes
+              - "{{job.parameters.minutes}}"
+              - --rate
+              - "{{job.parameters.rate}}"

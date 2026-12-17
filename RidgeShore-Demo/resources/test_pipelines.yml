@@ -1,0 +1,73 @@
+# Three copies of the foundation pipeline, for demos that show more than one pipeline.
+# A table belongs to exactly one pipeline, so each copy writes to its own schema (hospitality_core_testN).
+# They share the source code, the landing volume and the cloned source tables with the original.
+resources:
+  schemas:
+    hospitality_core_test1:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.schema}_test1
+      comment: "Ridge & Shore Stays (fictional) - outputs of the demo pipeline copy ridge_shore_foundation_test1. Synthetic."
+    hospitality_core_test2:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.schema}_test2
+      comment: "Ridge & Shore Stays (fictional) - outputs of the demo pipeline copy ridge_shore_foundation_test2. Synthetic."
+    hospitality_core_test3:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.schema}_test3
+      comment: "Ridge & Shore Stays (fictional) - outputs of the demo pipeline copy ridge_shore_foundation_test3. Synthetic."
+
+  pipelines:
+    foundation_test1:
+      name: ridge_shore_foundation_test1
+      catalog: ${resources.catalogs.demo_catalog.name}
+      schema: ${resources.schemas.hospitality_core_test1.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipelines/foundation
+      libraries:
+        - glob:
+            include: ../src/pipelines/foundation/transformations/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.landing_schema}/${resources.volumes.landing.name}/booking_updates_v2
+        source_catalog: ${var.catalog}
+        source_schema: ${var.source_schema}
+      tags:
+        project: ridge_shore_demo
+        copy_of: ridge_shore_foundation
+    foundation_test2:
+      name: ridge_shore_foundation_test2
+      catalog: ${resources.catalogs.demo_catalog.name}
+      schema: ${resources.schemas.hospitality_core_test2.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipelines/foundation
+      libraries:
+        - glob:
+            include: ../src/pipelines/foundation/transformations/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.landing_schema}/${resources.volumes.landing.name}/booking_updates_v2
+        source_catalog: ${var.catalog}
+        source_schema: ${var.source_schema}
+      tags:
+        project: ridge_shore_demo
+        copy_of: ridge_shore_foundation
+    foundation_test3:
+      name: ridge_shore_foundation_test3
+      catalog: ${resources.catalogs.demo_catalog.name}
+      schema: ${resources.schemas.hospitality_core_test3.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipelines/foundation
+      libraries:
+        - glob:
+            include: ../src/pipelines/foundation/transformations/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.landing_schema}/${resources.volumes.landing.name}/booking_updates_v2
+        source_catalog: ${var.catalog}
+        source_schema: ${var.source_schema}
+      tags:
+        project: ridge_shore_demo
+        copy_of: ridge_shore_foundation

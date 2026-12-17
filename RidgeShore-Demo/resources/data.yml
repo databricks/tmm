@@ -1,0 +1,49 @@
+resources:
+  catalogs:
+    demo_catalog:
+      name: ${var.catalog}
+      storage_root: ${var.catalog_storage_root}/${var.catalog}
+      comment: "Ridge & Shore Stays (fictional) demo catalog. Synthetic data derived from the Databricks sample samples.wanderbricks."
+
+  schemas:
+    hospitality:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.source_schema}
+      comment: "Ridge & Shore Stays (fictional) - shared source copy of the 16 sample tables (deep clone of samples.wanderbricks)."
+    hospitality_core:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.schema}
+      comment: "Ridge & Shore Stays (fictional) - foundation pipeline outputs and the Zerobus room-sensor table. Synthetic."
+    hospitality_landing:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.landing_schema}
+      comment: "Landing zone for replayed booking events. Synthetic."
+    hospitality_meta:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.meta_schema}
+      comment: "Operational metadata: replay cursor, DQ incidents. Synthetic."
+    hospitality_feeds:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      name: ${var.feeds_schema}
+      comment: "Synthetic upstream feeds (upstream_data, written by upstream_job). Own schema so anomaly detection (freshness) is enabled for it separately. Synthetic."
+
+  volumes:
+    landing:
+      catalog_name: ${resources.catalogs.demo_catalog.name}
+      schema_name: ${resources.schemas.hospitality_landing.name}
+      name: booking_events
+      volume_type: MANAGED
+      comment: "Landing zone for replayed booking change events (JSON, one file per replay batch)."
+
+  sql_warehouses:
+    demo:
+      name: ridge_shore_demo_warehouse
+      cluster_size: 2X-Small
+      max_num_clusters: 1
+      auto_stop_mins: 10
+      enable_serverless_compute: true
+      warehouse_type: PRO
+
+  secret_scopes:
+    zerobus:
+      name: ridge_shore_zerobus

@@ -1,0 +1,69 @@
+# Three jobs that do nothing, for monitoring examples (runs, durations, chained failures).
+# ridge_shore_test1 runs every 15 minutes; when its no-op has finished it runs ridge_shore_test2, which runs ridge_shore_test3 after its own no-op.
+# Pause them with pause_status: PAUSED (or `databricks bundle destroy`); they cost a few seconds of serverless compute per run.
+resources:
+  jobs:
+    test3:
+      name: ridge_shore_test3
+      description: "Does nothing. Third job of the chain test1 -> test2 -> test3, for monitoring examples."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        project: ridge_shore_demo
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+      tasks:
+        - task_key: noop
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/noop.py
+
+    test2:
+      name: ridge_shore_test2
+      description: "Does nothing, then runs ridge_shore_test3. Second job of the chain test1 -> test2 -> test3, for monitoring examples."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        project: ridge_shore_demo
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+      tasks:
+        - task_key: noop
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/noop.py
+        - task_key: run_test3
+          depends_on:
+            - task_key: noop
+          run_job_task:
+            job_id: ${resources.jobs.test3.id}
+
+    test1:
+      name: ridge_shore_test1
+      description: "Does nothing, every 15 minutes, then runs ridge_shore_test2. First job of the chain test1 -> test2 -> test3, for monitoring examples."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        project: ridge_shore_demo
+      schedule:
+        quartz_cron_expression: "0 0/15 * * * ?"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+      tasks:
+        - task_key: noop
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/noop.py
+        - task_key: run_test2
+          depends_on:
+            - task_key: noop
+          run_job_task:
+            job_id: ${resources.jobs.test2.id}

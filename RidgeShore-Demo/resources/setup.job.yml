@@ -1,0 +1,99 @@
+resources:
+  jobs:
+    setup:
+      name: ridge_shore_setup
+      description: "One-time setup: clone samples.wanderbricks into the catalog, rebrand, create the Zerobus table and the upstream_data table, create the Zerobus service principal and its secret, enable anomaly detection on the schemas."
+      max_concurrent_runs: 1
+      tags:
+        project: ridge_shore_demo
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: source_schema
+          default: ${var.source_schema}
+        - name: schema
+          default: ${var.schema}
+        - name: meta_schema
+          default: ${var.meta_schema}
+        - name: feeds_schema
+          default: ${var.feeds_schema}
+      tasks:
+        - task_key: clone_wanderbricks
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/setup/01_clone_wanderbricks.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              source_schema: "{{job.parameters.source_schema}}"
+
+        - task_key: rebrand
+          depends_on:
+            - task_key: clone_wanderbricks
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/setup/02_rebrand.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              source_schema: "{{job.parameters.source_schema}}"
+
+        - task_key: zerobus_table
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/setup/03_zerobus_table.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+
+        - task_key: meta_tables
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/setup/03b_meta_tables.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              meta_schema: "{{job.parameters.meta_schema}}"
+
+        - task_key: zerobus_identity
+          depends_on:
+            - task_key: zerobus_table
+          notebook_task:
+            notebook_path: ../src/setup/04_zerobus_identity.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              secret_scope: ${resources.secret_scopes.zerobus.name}
+
+        # Target table of upstream_job, in its own schema (anomaly detection is per schema).
+        - task_key: upstream_table
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/setup/03c_upstream_table.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              feeds_schema: "{{job.parameters.feeds_schema}}"
+
+        # Anomaly detection (freshness and completeness) on the core schema and on the feeds schema.
+        - task_key: data_quality_monitor
+          depends_on:
+            - task_key: zerobus_table
+            - task_key: upstream_table
+          notebook_task:
+            notebook_path: ../src/setup/06_data_quality_monitor.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schemas: "{{job.parameters.schema}},{{job.parameters.feeds_schema}}"
+
+        # Needs the app to exist: `bundle deploy` creates it before this job is run.
+        - task_key: grant_app
+          depends_on:
+            - task_key: meta_tables
+            - task_key: zerobus_table
+          notebook_task:
+            notebook_path: ../src/setup/05_grant_app.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              app_name: ridge-shore-hub

@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    upstream:
+      name: upstream_job
+      description: "Every 30 minutes: writes measurement_1 .. measurement_10 with the current timestamp and a random value to <catalog>.<schema>.upstream_data. The table is created by the setup job (task upstream_table), so run `bundle run setup` once on a new workspace before the first run."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        project: ridge_shore_demo
+      schedule:
+        quartz_cron_expression: "0 0/30 * * * ?"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: insert_measurements
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/jobs/upstream_insert.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${var.feeds_schema}

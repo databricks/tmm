@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    feeds_statistics:
+      name: feeds_statistics_pipeline
+      catalog: ${resources.catalogs.demo_catalog.name}
+      schema: ${resources.schemas.hospitality_feeds.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipelines/feeds_statistics
+      libraries:
+        - glob:
+            include: ../src/pipelines/feeds_statistics/transformations/**
+      configuration:
+        feeds_catalog: ${var.catalog}
+        feeds_schema: ${var.feeds_schema}
+      tags:
+        project: ridge_shore_demo

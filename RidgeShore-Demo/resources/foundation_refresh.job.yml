@@ -1,0 +1,81 @@
+resources:
+  jobs:
+    foundation_refresh:
+      name: ridge_shore_foundation_refresh
+      description: "Replays the next slice of the booking change feed, refreshes the foundation pipeline, branches on the quarantine count, checks the pricing data product and runs a late-stage check. Parameter fail_after_pipeline (default false) makes late_stage_check fail on purpose."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      parameters:
+        - name: fail_after_pipeline
+          default: "false"
+      tags:
+        project: ridge_shore_demo
+      # No schedule here: ridgeshore_master (resources/master.job.yml) triggers this job.
+      tasks:
+        - task_key: replay_booking_updates
+          notebook_task:
+            notebook_path: ../src/replay/replay_booking_updates.py
+            base_parameters:
+              source_table: ${var.catalog}.${var.source_schema}.booking_updates
+              landing_path: /Volumes/${var.catalog}/${var.landing_schema}/${resources.volumes.landing.name}/booking_updates_v2
+              cursor_table: ${var.catalog}.${var.meta_schema}.replay_cursor
+              batch_size: ${var.replay_batch_size}
+              defect_rate: ${var.defect_rate}
+
+        - task_key: foundation_pipeline
+          depends_on:
+            - task_key: replay_booking_updates
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.foundation.id}
+
+        - task_key: check_quarantine
+          depends_on:
+            - task_key: foundation_pipeline
+          notebook_task:
+            notebook_path: ../src/jobs/check_quarantine.py
+            base_parameters:
+              quarantine_table: ${var.catalog}.${var.schema}.quarantine_booking_updates
+              batch_id: "{{tasks.replay_booking_updates.values.batch_id}}"
+
+        - task_key: quarantine_above_threshold
+          depends_on:
+            - task_key: check_quarantine
+          condition_task:
+            op: GREATER_THAN
+            left: "{{tasks.check_quarantine.values.quarantine_count}}"
+            right: ${var.quarantine_threshold}
+
+        - task_key: log_dq_incident
+          depends_on:
+            - task_key: quarantine_above_threshold
+              outcome: "true"
+          notebook_task:
+            notebook_path: ../src/jobs/log_dq_incident.py
+            base_parameters:
+              incident_table: ${var.catalog}.${var.meta_schema}.dq_incidents
+              quarantine_table: ${var.catalog}.${var.schema}.quarantine_booking_updates
+              batch_id: "{{tasks.replay_booking_updates.values.batch_id}}"
+              quarantine_count: "{{tasks.check_quarantine.values.quarantine_count}}"
+              threshold: ${var.quarantine_threshold}
+
+        # Runs after the pipeline whatever the quarantine branch decides.
+        - task_key: check_pricing_product
+          depends_on:
+            - task_key: foundation_pipeline
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.demo.id}
+            file:
+              path: ../src/jobs/pricing_product_check.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+
+        # Last task. Fails on purpose only when fail_after_pipeline = true.
+        - task_key: late_stage_check
+          depends_on:
+            - task_key: check_pricing_product
+          notebook_task:
+            notebook_path: ../src/jobs/late_stage_check.py
+            base_parameters:
+              fail_after_pipeline: "{{job.parameters.fail_after_pipeline}}"
+              pricing_table: ${var.catalog}.${var.schema}.dp_property_price_performance

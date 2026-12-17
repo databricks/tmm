@@ -1,0 +1,17 @@
+resources:
+  jobs:
+    feeds:
+      name: feeds_job
+      description: "Every 10 minutes: refreshes the pipeline feeds_statistics_pipeline (streaming table over upstream_data, count/min/max per measurement). The source table upstream_data is created by the setup job (task upstream_table) and filled by upstream_job."
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        project: ridge_shore_demo
+      schedule:
+        quartz_cron_expression: "0 0/10 * * * ?"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: feeds_statistics_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.feeds_statistics.id}
